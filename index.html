@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주기율표 완성하기</title>
-<meta name="claude:search" content="1~4주기 원소 36개와 5~7주기의 주요 원소 18개를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 20문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터진다.">
+<meta name="claude:search" content="1~4주기 원소 36개와 5~7주기의 주요 원소 18개를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 20문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터지며 quest3이 열린다. quest3은 5개 차선을 옮겨 다니며 원소 기호와 한글 이름을 차례로 잡는 30세트 자동차 경주다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* 색: 황의 노랑(바탕), 과망가니즈산 칼륨의 보라(진열장), 황산 구리의 파랑(강조) */
@@ -182,8 +182,33 @@ h1{font:400 clamp(32px,4.4vw,44px)/1.05 "Black Han Sans","Malgun Gothic",sans-se
 @media(max-width:700px){.pick{grid-template-columns:1fr 1fr;margin-top:22px}.pick button{height:92px}.got{grid-template-columns:repeat(10,minmax(0,1fr))}.got span{height:36px;font-size:15px}}
 </style>
 <section id="v2" hidden>
-  <div class="opts"><button class="sub" id="goQ1">quest1로 돌아가기</button><button class="plain" id="newQ2">새 문제 20개</button></div>
+  <div class="opts"><button class="sub" id="goQ1">quest1로 돌아가기</button><button class="plain" id="newQ2">새 문제 20개</button><button class="act" id="goQ3" hidden>quest3 가기</button></div>
   <div id="quiz"></div>
+</section>
+
+<style>
+#v3{padding:12px 0 32px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;min-height:52px;margin:4px 0 10px}
+#order{flex:1 1 300px;margin:0;font-size:21px;font-weight:700}
+#order b{display:inline-block;background:var(--card);border-radius:7px;padding:1px 11px;margin-right:4px}
+.track{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 8px 0 light-dark(#c99f06,#0c0410);background:#3b1448}
+#race{display:block;width:100%;touch-action:none;cursor:pointer}
+.gate{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;background:#260d30d9;color:#fff}
+.gate h2{font:400 clamp(30px,5vw,48px)/1.1 "Black Han Sans","Malgun Gothic",sans-serif;color:#f8cf2c;margin:0}
+.gate p{margin:0;max-width:560px;font-size:17px;text-wrap:pretty;word-break:keep-all}
+.gate .seg{background:#fff;color:#260d30;width:auto}.gate .act{background:#f8cf2c;color:var(--dark);font-size:20px;min-height:54px;padding:0 34px}
+.road{height:8px;border-radius:4px;background:light-dark(#d9ae0c,#3b1f46);margin-top:22px;overflow:hidden}.road i{display:block;height:100%;width:0;background:var(--blue)}
+#over .miss{justify-content:center}#over .miss span{background:#fff;color:var(--dark);border-radius:7px;padding:5px 12px;font-weight:700}
+#over .stars{justify-content:center;margin-bottom:10px}#over .stars svg{stroke:#f8cf2c}#over .stars .y{fill:#f8cf2c}
+</style>
+<section id="v3" hidden>
+  <div class="opts"><button class="sub" id="backQ2">quest2로 돌아가기</button><button class="plain" id="hold">잠깐 멈춤</button><button class="plain" id="redo">처음부터</button></div>
+  <div id="arena">
+    <div class="hud"><p id="order" role="status"></p></div>
+    <div class="track" id="track"><canvas id="race" aria-label="5개 차선 자동차 경주. 방향키로 차선을 옮겨요."></canvas><div class="gate" id="gate"></div></div>
+    <div class="road" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+  <div id="over" hidden></div>
 </section>
 </main>
 
@@ -470,9 +495,9 @@ let at=1;
 const LOCK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg>';
 function drawGate(){const b=$('goQ2');b.className=DB.q1?'open'+(b.classList.contains('new')?' new':''):'';b.setAttribute('aria-disabled',!DB.q1);b.innerHTML=(DB.q1?'':LOCK)+'quest2 가기'}
 function quest(n){
-  at=n;DB.at=n;$('v1').hidden=n!==1;$('v2').hidden=n!==2;
-  $('qn').textContent='quest'+n;$('qt').textContent=n===1?'주기율표 완성하기':'원소의 이용 퀴즈';
-  if(n===1){draw();showTarget()}else{if(!DB.quiz)newQuiz();drawQuiz()}
+  at=n;DB.at=n;$('v1').hidden=n!==1;$('v2').hidden=n!==2;$('v3').hidden=n!==3;
+  $('qn').textContent='quest'+n;$('qt').textContent=['주기율표 완성하기','원소의 이용 퀴즈','원소 짝 잡기 레이싱'][n-1];
+  if(n===1){draw();showTarget()}else if(n===3)readyRace();else{if(!DB.quiz)newQuiz();drawQuiz()}
   save();scrollTo(0,0);
 }
 $('goQ2').onclick=()=>{if(DB.q1)return quest(2);const n=S.range<36?0:inRange(36).filter(e=>bits(e.z)!==3).length;say(n?`4주기까지 ${n}칸을 더 완성하면 quest2가 열려요.`:'범위를 4주기나 7주기로 바꿔 4주기까지 완성하면 quest2가 열려요.');beep([196],'sine')};
@@ -481,8 +506,9 @@ $('newQ2').onclick=()=>{newQuiz();save();drawQuiz()};
 
 /* ───── quest2: 원소의 이용 퀴즈 ───── */
 const QN=20,NEAR=[[37,55],[15,20],[11,17],[47,79],[35,80]]; /* 설명이 비슷해 함께 보기로 내지 않는 짝 */
+const learned=()=>ALL.filter(e=>e.z<=36||S.range>36&&bits(e.z)===3).map(e=>e.z);
 function newQuiz(){
-  const pool=ALL.filter(e=>e.z<=36||S.range>36&&bits(e.z)===3).map(e=>e.z);
+  const pool=learned();
   DB.quiz={pool,q:shuffle(pool).slice(0,QN),ok:[],wrong:{},combo:0,opts:null,pick:null};makeOpts();
 }
 function makeOpts(){
@@ -492,12 +518,13 @@ function makeOpts(){
   Q.opts=shuffle([z,...same,...rest.filter(x=>!same.includes(x)).slice(0,3-same.length)]);
 }
 function drawQuiz(){
+  $('goQ3').hidden=!DB.q2;
   const Q=DB.quiz,z=Q.q[0],w=Object.keys(Q.wrong).length;
   $('lFill').textContent='맞힌 문제';$('sFill').textContent=Q.ok.length+'/'+QN;$('sCombo').textContent=Q.combo;
   $('lScore').textContent='틀린 문제';$('sScore').textContent=w;
   const got=`<div class="got" role="img" aria-label="맞힌 문제 ${Q.ok.length}개">${Array.from({length:QN},(_,i)=>{const e=E[Q.ok[i]];return e?`<span class="on" style="--k:${color(e)}">${e.s}</span>`:'<span></span>'}).join('')}</div>`;
   if(!z){
-    $('quiz').innerHTML=`<div class="win"><h2>미션 완성!</h2><p>원소의 이용 20문제를 모두 맞혔어요. 축하해요!</p><p>${w?`한 번에 맞힌 문제는 ${QN-w}개예요.`:'20문제를 한 번도 틀리지 않았어요.'}</p><div class="btns"><button class="act" id="boom">축포 더 쏘기</button><button class="sub" id="more">새 문제로 다시 도전</button></div></div>${got}`;
+    $('quiz').innerHTML=`<div class="win"><h2>미션 완성!</h2><p>원소의 이용 20문제를 모두 맞혔어요. 축하해요!</p><p>${w?`한 번에 맞힌 문제는 ${QN-w}개예요.`:'20문제를 한 번도 틀리지 않았어요.'}</p><div class="btns"><button class="act" id="toQ3">quest3 가기</button><button class="sub" id="boom">축포 더 쏘기</button><button class="sub" id="more">새 문제로 다시 도전</button></div></div>${got}`;
     return;
   }
   const e=E[z],p=Q.pick,yes=p===z;
@@ -509,14 +536,172 @@ $('quiz').addEventListener('click',ev=>{
   const b=ev.target.closest('button'),Q=DB.quiz;if(!b||b.disabled)return;
   if(b.dataset.x){
     const x=+b.dataset.x,z=Q.q[0];Q.pick=x;
-    if(x===z){Q.combo++;Q.ok.push(z);const f=440*Math.pow(1.0595,Math.min(Q.combo,12));beep([f,f*1.5])}else{Q.combo=0;Q.wrong[z]=(Q.wrong[z]||0)+1;beep([196,165],'sine',.18)}
+    if(x===z){Q.combo++;Q.ok.push(z);if(Q.ok.length>=QN)DB.q2=true;const f=440*Math.pow(1.0595,Math.min(Q.combo,12));beep([f,f*1.5])}else{Q.combo=0;Q.wrong[z]=(Q.wrong[z]||0)+1;beep([196,165],'sine',.18)}
     save();drawQuiz();$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});
   }else if(b.id==='next'){
     const z=Q.q.shift();if(Q.pick!==z)Q.q.push(z);
     makeOpts();save();drawQuiz();scrollTo(0,0);if(!Q.q.length)party();
   }else if(b.id==='boom')party();
+  else if(b.id==='toQ3')quest(3);
   else if(b.id==='more'){newQuiz();save();drawQuiz()}
 });
+
+$('goQ3').onclick=()=>quest(3);
+
+/* ───── quest3: 원소 짝 잡기 레이싱 ─────
+   거리 단위: 1 = 차에서 화면 끝까지. 차는 출발선(u=0)을 지키고 차선만 옮긴다.
+   가로로 넓은 화면은 오른쪽에서, 세로로 긴 화면은 위에서 카드가 다가온다. */
+const SETS=30,PACE={slow:6.8,mid:3.8,fast:3.8/1.5}; /* 카드가 화면을 지나는 시간(초) */
+let R=null,rt=0,looping=false;
+const cx=$('race').getContext('2d'),G={};
+function makeRace(){
+  const pool=learned();let deck=[],d=1.05,last=[];const sets=[];
+  const take=n=>{const out=[];while(out.length<n){if(!deck.length)deck=shuffle(pool);const i=deck.findIndex(z=>!out.includes(z)&&!last.includes(z));if(i<0){deck=shuffle(pool);continue}out.push(deck.splice(i,1)[0])}return last=out};
+  for(let i=0;i<SETS;i++){
+    const els=take(2+(Math.random()<.5?1:0)),set={els,got:null,res:null,items:[]};
+    for(const type of['s','n']){
+      /* 기호 2~3개, 이름 3~5개(짝 + 섞어 넣은 다른 원소) */
+      const lanes=shuffle([0,1,2,3,4]),list=type==='s'?els:[...els,...shuffle(pool.filter(z=>!els.includes(z))).slice(0,3+(Math.random()*3|0)-els.length)];
+      shuffle(list).forEach((z,j)=>{set.items.push({type,z,lane:lanes[j],d:d+j*.12+(j?Math.random()*.05-.025:0),off:false,done:false})});
+      d+=(list.length-1)*.12+(type==='s'?.46:.34);
+    }
+    sets.push(set);
+  }
+  R={state:'ready',pos:0,time:0,lane:2,lv:2,sets,cur:0,ok:0,combo:0,top:0,bad:[],slow:0,end:d+.15,sparks:[],n:0};
+}
+function readyRace(){
+  makeRace();$('arena').hidden=false;$('over').hidden=true;gate('ready');size();hud();loop();
+}
+function gate(k){
+  const g=$('gate');g.hidden=!k;$('hold').textContent=k==='pause'?'이어서 달리기':'잠깐 멈춤';if(!k)return;
+  const pace=DB.pace||'mid';
+  g.innerHTML=k==='pause'?'<h2>잠깐 멈췄어요</h2><button class="act" data-go>이어서 달리기</button>':
+  `<h2>기호 먼저, 이름 다음!</h2><p>차선을 옮겨 원소 기호 카드를 하나 잡고, 이어서 나오는 한글 이름 카드 3~5개 가운데 그 짝을 잡으세요. 30세트를 지나면 결승 테이프가 나와요.</p><p>방향키를 누르거나, 가고 싶은 차선을 누르세요.</p><div class="seg" role="group" aria-label="빠르기">${[['slow','천천히'],['mid','보통'],['fast','빠르게']].map(([v,t])=>`<button data-pace="${v}" aria-pressed="${v===pace}">${t}</button>`).join('')}</div><button class="act" data-go>출발</button>`;
+}
+$('gate').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.pace){DB.pace=b.dataset.pace;save();gate('ready')}
+  else{gate();R.state='count';R.n=3.2;R.beat=4;hud()}
+});
+function pause(){if(R&&(R.state==='run'||R.state==='count')){R.state='pause';gate('pause')}}
+$('hold').onclick=()=>{if(!R)return;if(R.state==='pause'){gate();R.state='count';R.n=3.2;R.beat=4}else pause()};
+$('redo').onclick=readyRace;$('backQ2').onclick=()=>{R=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search);quest(2)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function hud(){
+  if(at!==3||!R)return;const c=R.sets[R.cur];
+  $('lFill').textContent='지나온 세트';$('sFill').textContent=R.cur+'/'+SETS;$('sCombo').textContent=R.combo;$('lScore').textContent='맞힌 짝';$('sScore').textContent=R.ok;
+  $('bar').style.width=R.cur/SETS*100+'%';
+  const o=!c?'결승선이 보여요. 끝까지 달리세요!':c.got?`<b>${E[c.got].s}</b> 짝이 되는 한글 이름을 잡으세요`:'원소 기호 카드를 하나 잡으세요';
+  if($('order')._h!==o)$('order').innerHTML=$('order')._h=o;
+}
+function size(){
+  const c=$('race'),w=$('track').clientWidth;if(!w)return;
+  G.wide=w>=640;const h=G.wide?Math.max(360,Math.min(560,innerHeight-250)):Math.max(430,Math.min(680,innerHeight-250)),k=Math.min(2,devicePixelRatio||1);
+  if(c._w!==w||c._h!==h){c._w=w;c._h=h;c.width=w*k;c.height=h*k;c.style.height=h+'px'}
+  cx.setTransform(k,0,0,k,0,0);G.w=w;G.h=h;G.side=G.wide?42:20;G.A=G.wide?w:h;G.B=G.wide?h:w;G.lw=(G.B-2*G.side)/5;
+}
+const raceRO=new ResizeObserver(()=>{if(at===3&&R)size()});raceRO.observe($('track'));
+/* 트랙 좌표(u: 앞쪽 거리, l: 차선) → 화면 좌표 */
+const spot=(u,l)=>{const a=G.A*(.15+u*.85),b=G.side+(l+.5)*G.lw;return G.wide?[a,b]:[b,G.h-a]};
+const box=(u0,u1,b0,b1)=>{const a0=G.A*(.15+u0*.85),a1=G.A*(.15+u1*.85);return G.wide?[a0,b0,a1-a0,b1-b0]:[b0,G.h-a1,b1-b0,a1-a0]};
+
+function steer(l){if(!R||R.state==='pause'||R.state==='ready'||R.state==='end')return;R.lane=Math.max(0,Math.min(4,l))}
+addEventListener('keydown',ev=>{
+  if(at!==3||!R)return;const k=ev.key,m={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[k];
+  if(m&&(R.state==='run'||R.state==='count')){ev.preventDefault();steer(R.lane+m)}
+  else if((k==='p'||k==='P'||k==='Escape')&&R.state!=='ready'&&R.state!=='end')$('hold').click();
+});
+const laneAt=ev=>{const b=$('race').getBoundingClientRect(),v=G.wide?ev.clientY-b.top:ev.clientX-b.left;return Math.floor((v-G.side)/G.lw)};
+$('race').addEventListener('pointerdown',ev=>{steer(laneAt(ev));try{$('race').setPointerCapture(ev.pointerId)}catch(e){}});
+$('race').addEventListener('pointermove',ev=>{if(ev.buttons)steer(laneAt(ev))});
+
+function sparkle(col,n){const[x,y]=spot(.03,R.lv);for(let i=0;i<n;i++){const a=Math.random()*6.283,v=60+Math.random()*260;R.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.7,c:col[i%col.length]})}}
+function settle(c,res){
+  c.res=res;c.items.forEach(i=>i.off=true);
+  if(res==='ok'){R.ok++;R.combo++;R.top=Math.max(R.top,R.combo);sparkle(['#f8cf2c','#fff','#9cc4f7'],34);const f=440*Math.pow(1.0595,Math.min(R.combo,12));beep([f,f*1.25,f*1.5])}
+  else{R.combo=0;if(c.got)R.bad.push(c.got);if(res==='bad'){R.slow=.9;sparkle(['#ff9d88','#e3223c'],16);beep([196,150],'sawtooth',.16)}}
+  R.cur++;
+}
+function catchCard(c,i){
+  i.done=true;if(i.off||c.res)return;
+  if(i.type==='s'){if(c.got)return;c.got=i.z;c.items.forEach(x=>{if(x.type==='s')x.off=true});sparkle(['#fff'],10);beep([660]);R.flash={t:.35}}
+  else if(!c.got)settle(c,'bad');else settle(c,i.z===c.got?'ok':'bad');
+}
+function tick(dt){
+  R.lv+=(R.lane-R.lv)*Math.min(1,dt*16);R.sparks=R.sparks.filter(p=>(p.t-=dt)>0);R.sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt});
+  if(R.state==='count'){R.n-=dt;const b=Math.ceil(R.n);if(b<R.beat&&b>0){R.beat=b;beep([392])}if(R.n<=0){R.state='run';R.go=.8;beep([784],'triangle',.35)}return}
+  if(R.state!=='run'&&R.state!=='done')return;
+  R.go=Math.max(0,(R.go||0)-dt);R.slow=Math.max(0,R.slow-dt);
+  const v=1/PACE[DB.pace||'mid']*(1+Math.min(R.combo,10)*.035)*(R.slow?.45:1)*(R.state==='done'?1.5:1);
+  R.pos+=v*dt;
+  if(R.state==='done'){if((R.out-=dt)<=0){R.state='end';endRace()}return}
+  R.time+=dt;
+  for(const c of R.sets.slice(R.cur,R.cur+2)){
+    for(const i of c.items){const u=i.d-R.pos;if(i.done||u>.05)continue;if(u<-.035){i.done=true;continue}if(R.lane===i.lane&&Math.abs(R.lv-i.lane)<.45)catchCard(c,i)}
+    if(!c.res&&c.items.every(i=>i.done))settle(c,'miss');
+  }
+  if(R.pos>=R.end){R.state='done';R.out=1.3;party()}
+  hud();
+}
+const rr=(x,y,w,h,q)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,q):cx.rect(x,y,w,h)};
+const FONT='"IBM Plex Sans KR","Malgun Gothic",sans-serif';
+function paint(){
+  const{w,h,side,lw,B,wide}=G,pos=R.pos,fill=(c,b)=>{cx.fillStyle=c;cx.fillRect(...b)};
+  cx.clearRect(0,0,w,h);fill('#075bb0',[0,0,w,h]);
+  /* 길가: 원소의 쓰임새 그림이 지나감 */
+  if(wide){cx.strokeStyle='#8cc2f5';cx.lineWidth=1.6;cx.lineJoin=cx.lineCap='round';const g=.16,o=Math.floor(pos/g);
+    for(let i=o-1;i<o+8;i++)for(const top of[0,1]){const[x]=spot(i*g-pos+(top?0:g/2),0),e=ALL[((i*2+top)%ALL.length+ALL.length)%ALL.length];cx.save();cx.translate(x-13,top?4:h-30);cx.scale(1.08,1.08);cx.stroke(e._p=e._p||new Path2D(e.ic));cx.restore()}}
+  fill('#3b1448',box(-.2,1.05,side,B-side));for(const l of[1,3])fill('#451a53',box(-.2,1.05,side+l*lw,side+(l+1)*lw));
+  const st=.07,o=Math.floor(pos/st);
+  for(let i=o-3;i<o+17;i++){const a=i*st-pos,c=i%2?'#e3223c':'#fff';fill(c,box(a,a+st,side-7,side));fill(c,box(a,a+st,B-side,B-side+7));
+    if(i%2)for(let l=1;l<5;l++)fill('#a883b3',box(a,a+st*.8,side+l*lw-1.5,side+l*lw+1.5))}
+  /* 출발선(차가 지키는 줄) */
+  fill('#ffffff55',box(.052,.056,side,B-side));
+  if(pos<.3)checker(-pos+.056,.03);
+  /* 결승선과 테이프 */
+  const fu=R.end-pos;if(fu<1.1){checker(fu,.05);
+    if(R.state==='run'){fill('#e3223c',box(fu-.02,fu-.004,side-7,B-side+7));cx.fillStyle='#fff';cx.font=`700 ${Math.min(30,lw*.4)}px ${FONT}`;const[x,y]=spot(fu+.13,2);cx.textAlign='center';cx.textBaseline='middle';cx.save();cx.translate(x,y);if(wide)cx.rotate(Math.PI/2);cx.fillText('F I N I S H',0,0);cx.restore()}
+    else{cx.strokeStyle='#e3223c';cx.lineWidth=7;for(const q of[0,1]){const[x0,y0]=spot(fu,q?4.6:-.6),[x1,y1]=spot(fu+.22,q?3.4:.6),[x2,y2]=spot(fu+.3,q?4.3:-.3);cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(x1,y1,x2,y2);cx.stroke()}}}
+  /* 카드: 기호 = 흰 네모, 이름 = 하늘색 둥근 판 */
+  cx.textAlign='center';cx.textBaseline='middle';
+  for(const c of R.sets.slice(Math.max(0,R.cur-1),R.cur+3))for(const i of c.items){
+    const u=i.d-pos;if(u>1.12||u<-.25)continue;if(i.done&&i.off&&u<.05&&(c.got===i.z)&&Math.abs(R.lane-i.lane)<1)continue;
+    const[x,y]=spot(u,i.lane),sym=i.type==='s',hh=Math.min(lw*(wide?.72:.8),sym?72:54),ww=sym?hh:Math.min(wide?120:lw-4,wide?E[i.z].n.length*23+26:200);
+    cx.globalAlpha=i.off?.28:1;cx.fillStyle='#1c0624';rr(x-ww/2,y-hh/2+4,ww,hh,sym?9:hh/2);cx.fill();
+    cx.fillStyle=sym?'#fffdf4':'#9cc4f7';rr(x-ww/2,y-hh/2,ww,hh,sym?9:hh/2);cx.fill();cx.fillStyle='#260d30';
+    cx.font=`700 ${sym?hh*.52:wide?22:Math.min(17,(ww-8)/E[i.z].n.length)}px ${FONT}`;cx.fillText(sym?E[i.z].s:E[i.z].n,x,y+1);cx.globalAlpha=1}
+  car();
+  for(const p of R.sparks){cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.c;cx.fillRect(p.x-4,p.y-4,8,8)}cx.globalAlpha=1;
+  const big=R.state==='count'?Math.max(1,Math.ceil(R.n))+'':R.go>0?'출발!':'';
+  if(big){cx.font=`400 ${Math.min(150,h*.34)}px "Black Han Sans",${FONT}`;cx.lineWidth=14;cx.lineJoin='round';cx.strokeStyle='#260d30';cx.strokeText(big,w/2,h/2);cx.fillStyle='#f8cf2c';cx.fillText(big,w/2,h/2)}
+}
+function checker(u,d){const n=10,b=(G.B-2*G.side)/n;for(let i=0;i<n;i++)for(const j of[0,1]){cx.fillStyle=(i+j)%2?'#fff':'#1c0624';cx.fillRect(...box(u+j*d/2,u+(j+1)*d/2,G.side+i*b,G.side+(i+1)*b+.5))}}
+function car(){
+  const[x,y]=spot(0,R.lv),L=Math.min(104,G.lw*(G.wide?1.12:1.3),G.A*.13),q=L/100,run=R.state==='run'||R.state==='done';
+  cx.save();cx.translate(x,y+(run?Math.sin(rt*50)*.8:0));if(!G.wide)cx.rotate(-Math.PI/2);cx.rotate((R.lane-R.lv)*.22+(R.slow?Math.sin(R.slow*28)*.22:0));cx.scale(q,q);
+  const f=(c,a,b,w,h,r)=>{cx.fillStyle=c;rr(a,b,w,h,r);cx.fill()};
+  f('#1c062499',-46,-20,98,48,14);
+  if(run&&R.combo>2){const l=16+Math.min(R.combo,10)*3+Math.random()*12;for(const s of[-9,9]){cx.fillStyle='#ff9d88';cx.beginPath();cx.moveTo(-46,s-6);cx.lineTo(-46-l,s);cx.lineTo(-46,s+6);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-46,s-3);cx.lineTo(-46-l*.5,s);cx.lineTo(-46,s+3);cx.fill()}}
+  for(const a of[-36,20])for(const b of[-30,18]){f('#150319',a,b,22,12,4);f('#6b5a72',a+4,b+4,14,3,1)}
+  f('#e3223c',-50,-26,11,52,3);f('#e3223c',42,-24,8,48,3);
+  cx.fillStyle='#f8cf2c';cx.beginPath();cx.moveTo(-42,-15);cx.quadraticCurveTo(-20,-25,6,-17);cx.lineTo(50,-7);cx.quadraticCurveTo(56,0,50,7);cx.lineTo(6,17);cx.quadraticCurveTo(-20,25,-42,15);cx.closePath();cx.fill();
+  cx.fillStyle='#d9a80a';cx.beginPath();cx.moveTo(-42,4);cx.lineTo(53,2);cx.lineTo(50,7);cx.lineTo(6,17);cx.quadraticCurveTo(-20,25,-42,15);cx.closePath();cx.fill();
+  f('#fff',20,-3,30,6,2);f('#260d30',-14,-11,28,22,10);cx.fillStyle='#fff';cx.beginPath();cx.arc(-3,0,8,0,7);cx.fill();cx.fillStyle='#075bb0';cx.fillRect(0,-5,4,10);
+  cx.restore();
+  /* 잡은 기호를 차 위에 표시 */
+  const c=R.sets[R.cur];if(c&&c.got){const s=Math.min(46,G.lw*.62),dx=G.wide?-L*.28:0,dy=G.wide?0:L*.2;cx.fillStyle='#075bb0';rr(x+dx-s/2-3,y+dy-s/2-3,s+6,s+6,9);cx.fill();cx.fillStyle='#fffdf4';rr(x+dx-s/2,y+dy-s/2,s,s,7);cx.fill();cx.fillStyle='#260d30';cx.font=`700 ${s*.56}px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(E[c.got].s,x+dx,y+dy+1)}
+}
+function loop(){
+  if(looping)return;looping=true;let last=performance.now();
+  (function f(t){if(at!==3||!R||R.state==='end'){looping=false;return}const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;rt+=dt;if(R.state!=='pause')tick(dt);if(R&&R.state!=='end'&&G.w)paint();requestAnimationFrame(f)})(last);
+}
+function endRace(){
+  const n=R.ok,st=n>=27?3:n>=20?2:1,sec=Math.round(R.time),b=DB.race||{ok:-1,sec:0},rec=n>b.ok||n===b.ok&&sec<b.sec;if(rec)DB.race={ok:n,sec};save();
+  const tm=s=>`${s/60|0}분 ${s%60}초`,bad=[...new Set(R.bad)];
+  $('sFill').textContent=SETS+'/'+SETS;$('arena').hidden=true;$('over').hidden=false;
+  $('over').innerHTML=`<div class="win"><div class="stars" role="img" aria-label="별 ${st}개">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=st?'y':''}"><path d="M12 2l3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600 5.700 21.500l1.600-7.200L2 9.600 9 9z"/></svg>`).join('')}</div><h2>결승선 통과!</h2><p>30세트 가운데 <b>${n}세트</b>의 짝을 맞혔어요.</p><p>달린 시간 ${tm(sec)}, 최고 연속 ${R.top}세트</p><p>${rec?'최고 기록이에요!':`최고 기록 ${DB.race.ok}세트, ${tm(DB.race.sec)}`}</p>${bad.length?`<p style="margin-top:16px">놓친 짝을 다시 확인해 보세요.</p><div class="miss">${bad.map(z=>`<span>${E[z].s} ${E[z].n}</span>`).join('')}</div>`:''}<div class="btns"><button class="act" id="rerun">다시 달리기</button><button class="sub" id="home">quest1로 가기</button></div></div>`;
+  $('rerun').onclick=readyRace;$('home').onclick=()=>{R=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search);quest(1)};scrollTo(0,0);
+}
 
 /* ───── 축포 ───── */
 let bits2=[],cv,running=false;
@@ -556,10 +741,11 @@ const cm=/^(card|clue|write)(10|18|20|36|118)$/.exec(DB.cur)||['card118','card',
 open(cm[1],+cm[2],DB.saves[cm[0]]||fresh(cm[1],+cm[2],null,+cm[2]>=36));
 /* 예전에 이미 4주기나 7주기를 완성한 기록이 있으면 quest2를 열어 둠 */
 if(!DB.q1&&Object.keys(DB.best).some(k=>/(36|118)$/.test(k))){DB.q1=true;save();draw()}
-/* 주소 끝에 #quest2를 붙이면 잠금과 관계없이 바로 열림(수업 준비용) */
-const byHash=()=>location.hash==='#quest2';
-if(byHash()||DB.at===2&&DB.q1)quest(2);
-addEventListener('hashchange',()=>{if(byHash())quest(2)});
+/* 주소 끝에 #quest2를 붙이면 잠금과 관계없이 바로 열림(수업 준비용). #quest3도 같음 */
+const byHash=()=>+(/^#quest([23])$/.exec(location.hash)||[])[1]||0;
+if(!DB.q2&&DB.quiz&&DB.quiz.ok.length>=QN)DB.q2=true;
+const first=byHash()||(DB.at===3&&DB.q2?3:DB.at===2&&(DB.q1||DB.q2)?2:0);if(first)quest(first);
+addEventListener('hashchange',()=>{if(byHash())quest(byHash())});
 }
 </script>
 </body>
