@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주기율표 완성하기</title>
-<meta name="claude:search" content="1~4주기 원소 36개와 5~7주기의 주요 원소 18개를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 20문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터지며 quest3이 열린다. quest3은 5개 차선을 옮겨 다니며 원소 기호와 한글 이름을 차례로 잡는 30세트 자동차 경주다.">
+<meta name="claude:search" content="1~4주기 원소 36개와 5~7주기의 주요 원소 18개를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 30문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터지며 quest3이 열린다. quest3은 5개 차선을 옮겨 다니며 원소 기호와 한글 이름을 차례로 잡는 30세트 자동차 경주다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* 색: 황의 노랑(바탕), 과망가니즈산 칼륨의 보라(진열장), 황산 구리의 파랑(강조) */
@@ -171,8 +171,8 @@ h1{font:400 clamp(32px,4.4vw,44px)/1.05 "Black Han Sans","Malgun Gothic",sans-se
 .pick .good{background:var(--blue)!important;color:var(--onblue);opacity:1!important}
 .pick .bad{opacity:1!important;box-shadow:inset 0 0 0 4px #c8202f}
 .fb{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;min-height:52px}.fb p{margin:0;flex:1 1 300px;font-weight:600;font-size:17px}
-.got{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:20px}
-.got span{height:46px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 2px light-dark(#c99f06,#54275f)}
+.got{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:20px}
+.got span{height:38px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 2px light-dark(#c99f06,#54275f)}
 .got .on{background:var(--k);color:var(--dark);box-shadow:none}
 .win{background:var(--case);color:#fff;border-radius:14px;padding:clamp(28px,5vw,56px) 20px;text-align:center;box-shadow:0 8px 0 light-dark(#c99f06,#0c0410)}
 .win h2{font:400 clamp(44px,8vw,84px)/1.05 "Black Han Sans","Malgun Gothic",sans-serif;color:#f8cf2c;margin:0 0 12px}
@@ -182,7 +182,7 @@ h1{font:400 clamp(32px,4.4vw,44px)/1.05 "Black Han Sans","Malgun Gothic",sans-se
 @media(max-width:700px){.pick{grid-template-columns:1fr 1fr;margin-top:22px}.pick button{height:92px}.got{grid-template-columns:repeat(10,minmax(0,1fr))}.got span{height:36px;font-size:15px}}
 </style>
 <section id="v2" hidden>
-  <div class="opts"><button class="sub" id="goQ1">quest1로 돌아가기</button><button class="plain" id="newQ2">새 문제 20개</button><button class="act" id="goQ3" hidden>quest3 가기</button></div>
+  <div class="opts"><button class="sub" id="goQ1">quest1로 돌아가기</button><button class="plain" id="newQ2">새 문제 30개</button><button class="act" id="goQ3" hidden>quest3 가기</button></div>
   <div id="quiz"></div>
 </section>
 
@@ -505,11 +505,13 @@ $('goQ1').onclick=()=>{if(location.hash)history.replaceState(null,'',location.pa
 $('newQ2').onclick=()=>{newQuiz();save();drawQuiz()};
 
 /* ───── quest2: 원소의 이용 퀴즈 ───── */
-const QN=20,NEAR=[[37,55],[15,20],[11,17],[47,79],[35,80]]; /* 설명이 비슷해 함께 보기로 내지 않는 짝 */
-const learned=()=>ALL.filter(e=>e.z<=36||S.range>36&&bits(e.z)===3).map(e=>e.z);
+const QN=30,NEAR=[[37,55],[15,20],[11,17],[47,79],[35,80]]; /* 설명이 비슷해 함께 보기로 내지 않는 짝 */
+/* quest2와 quest3에 나오는 원소: 4주기까지 36개 + 스트론튬, 은, 카드뮴, 아이오딘, 바륨, 금, 수은 */
+const EXTRA=[38,47,48,53,56,79,80];
+const learned=()=>ALL.filter(e=>e.z<=36||EXTRA.includes(e.z)).map(e=>e.z);
 function newQuiz(){
   const pool=learned();
-  DB.quiz={pool,q:shuffle(pool).slice(0,QN),ok:[],wrong:{},combo:0,opts:null,pick:null};makeOpts();
+  DB.quiz={n:QN,pool,q:shuffle(pool).slice(0,QN),ok:[],wrong:{},combo:0,opts:null,pick:null};makeOpts();
 }
 function makeOpts(){
   const Q=DB.quiz,z=Q.q[0];Q.pick=null;if(!z)return;
@@ -520,11 +522,11 @@ function makeOpts(){
 function drawQuiz(){
   $('goQ3').hidden=!DB.q2;
   const Q=DB.quiz,z=Q.q[0],w=Object.keys(Q.wrong).length;
-  $('lFill').textContent='맞힌 문제';$('sFill').textContent=Q.ok.length+'/'+QN;$('sCombo').textContent=Q.combo;
+  $('lFill').textContent='맞힌 문제';$('sFill').textContent=Q.ok.length+'/'+Q.n;$('sCombo').textContent=Q.combo;
   $('lScore').textContent='틀린 문제';$('sScore').textContent=w;
-  const got=`<div class="got" role="img" aria-label="맞힌 문제 ${Q.ok.length}개">${Array.from({length:QN},(_,i)=>{const e=E[Q.ok[i]];return e?`<span class="on" style="--k:${color(e)}">${e.s}</span>`:'<span></span>'}).join('')}</div>`;
+  const got=`<div class="got" role="img" aria-label="맞힌 문제 ${Q.ok.length}개">${Array.from({length:Q.n},(_,i)=>{const e=E[Q.ok[i]];return e?`<span class="on" style="--k:${color(e)}">${e.s}</span>`:'<span></span>'}).join('')}</div>`;
   if(!z){
-    $('quiz').innerHTML=`<div class="win"><h2>미션 완성!</h2><p>원소의 이용 20문제를 모두 맞혔어요. 축하해요!</p><p>${w?`한 번에 맞힌 문제는 ${QN-w}개예요.`:'20문제를 한 번도 틀리지 않았어요.'}</p><div class="btns"><button class="act" id="toQ3">quest3 가기</button><button class="sub" id="boom">축포 더 쏘기</button><button class="sub" id="more">새 문제로 다시 도전</button></div></div>${got}`;
+    $('quiz').innerHTML=`<div class="win"><h2>미션 완성!</h2><p>원소의 이용 ${Q.n}문제를 모두 맞혔어요. 축하해요!</p><p>${w?`한 번에 맞힌 문제는 ${Q.n-w}개예요.`:`${Q.n}문제를 한 번도 틀리지 않았어요.`}</p><div class="btns"><button class="act" id="toQ3">quest3 가기</button><button class="sub" id="boom">축포 더 쏘기</button><button class="sub" id="more">새 문제로 다시 도전</button></div></div>${got}`;
     return;
   }
   const e=E[z],p=Q.pick,yes=p===z;
@@ -536,7 +538,7 @@ $('quiz').addEventListener('click',ev=>{
   const b=ev.target.closest('button'),Q=DB.quiz;if(!b||b.disabled)return;
   if(b.dataset.x){
     const x=+b.dataset.x,z=Q.q[0];Q.pick=x;
-    if(x===z){Q.combo++;Q.ok.push(z);if(Q.ok.length>=QN)DB.q2=true;const f=440*Math.pow(1.0595,Math.min(Q.combo,12));beep([f,f*1.5])}else{Q.combo=0;Q.wrong[z]=(Q.wrong[z]||0)+1;beep([196,165],'sine',.18)}
+    if(x===z){Q.combo++;Q.ok.push(z);if(Q.ok.length>=Q.n)DB.q2=true;const f=440*Math.pow(1.0595,Math.min(Q.combo,12));beep([f,f*1.5])}else{Q.combo=0;Q.wrong[z]=(Q.wrong[z]||0)+1;beep([196,165],'sine',.18)}
     save();drawQuiz();$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});
   }else if(b.id==='next'){
     const z=Q.q.shift();if(Q.pick!==z)Q.q.push(z);
@@ -743,7 +745,11 @@ open(cm[1],+cm[2],DB.saves[cm[0]]||fresh(cm[1],+cm[2],null,+cm[2]>=36));
 if(!DB.q1&&Object.keys(DB.best).some(k=>/(36|118)$/.test(k))){DB.q1=true;save();draw()}
 /* 주소 끝에 #quest2를 붙이면 잠금과 관계없이 바로 열림(수업 준비용). #quest3도 같음 */
 const byHash=()=>+(/^#quest([23])$/.exec(location.hash)||[])[1]||0;
-if(!DB.q2&&DB.quiz&&DB.quiz.ok.length>=QN)DB.q2=true;
+if(DB.quiz&&!DB.quiz.n){ /* 20문제이던 때 저장한 퀴즈: 끝냈으면 그대로, 풀던 중이면 30문제로 늘림 */
+  const Q=DB.quiz;Q.n=20;
+  if(Q.ok.length<20){Q.q.push(...shuffle(learned().filter(z=>!Q.ok.includes(z)&&!Q.q.includes(z))).slice(0,QN-20));Q.n=QN}
+}
+if(!DB.q2&&DB.quiz&&DB.quiz.ok.length>=DB.quiz.n)DB.q2=true;
 const first=byHash()||(DB.at===3&&DB.q2?3:DB.at===2&&(DB.q1||DB.q2)?2:0);if(first)quest(first);
 addEventListener('hashchange',()=>{if(byHash())quest(byHash())});
 }
