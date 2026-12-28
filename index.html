@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주기율표 완성하기</title>
-<meta name="claude:search" content="1~4주기 원소 36개와 1, 2, 11, 17, 18족의 5~7주기 원소를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 20문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터진다.">
+<meta name="claude:search" content="1~4주기 원소 36개와 5~7주기의 주요 원소 18개를 빈 주기율표에 채우며 외우는 한국어 학습 게임. 기호 카드와 한글 이름 카드를 끌어다 짝을 맞추거나, 쓰임새 단서로 자리를 추리하거나, 원소 기호를 직접 써서 칸을 채운다. 노란 바탕에 보라색 진열장 모양의 표가 있고, 채운 칸은 금속, 비금속, 준금속에 따라 색이 다르고 그림과 전자 배치 모형이 나온다. 주기율표 퀴즈, 원소 기호 암기 게임, periodic table game. 4주기까지 완성하면 원소의 쓰임새를 묻는 20문제 퀴즈(quest2)가 열리고, 모두 맞히면 축포가 터진다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* 색: 황의 노랑(바탕), 과망가니즈산 칼륨의 보라(진열장), 황산 구리의 파랑(강조) */
@@ -100,7 +100,7 @@ h1{font:400 clamp(32px,4.4vw,44px)/1.05 "Black Han Sans","Malgun Gothic",sans-se
 @media(max-width:640px){#board{--c:44px}}
 #board:not(.tall) .deep{display:none}
 .note p{margin:0 0 8px}.note .key{justify-content:center;flex-wrap:wrap;margin:0}
-.note{grid-area:6/4/9/12;margin:0;align-self:center;text-align:center;font-size:14px;color:#dcc3e4}
+.note{grid-area:6/4/9/11;margin:0;align-self:center;text-align:center;font-size:14px;color:#dcc3e4}
 .tall .cell{height:clamp(54px,calc((100vh - 372px)/7),74px)}
 .tall .cell b{top:26%;font-size:20px}.tall .cell i{bottom:4px}.tall .cell.full b{text-align:left;padding-left:7px}.tall .cell>svg:not(.fire){width:16px;height:16px;right:4px;top:5px}
 @media(max-width:1200px){.tall .cell>svg:not(.fire){display:none}.tall .cell.full b{text-align:center;padding:0}}
@@ -121,7 +121,7 @@ h1{font:400 clamp(32px,4.4vw,44px)/1.05 "Black Han Sans","Malgun Gothic",sans-se
 #below #info{background:var(--case);border-radius:14px;padding:12px;margin-top:20px}
 #below .atom{height:130px}#below #info p,#below .meta{font-size:15px}
 </style>
-<div class="case" id="case"><div id="board"><section id="info" aria-live="polite"></section><div class="deep note" id="note"><p>5~7주기는 1, 2, 11, 17, 18족만 채워요.</p></div></div></div>
+<div class="case" id="case"><div id="board"><section id="info" aria-live="polite"></section><div class="deep note" id="note"><p>5~7주기는 일부 원소만 채워요.</p></div></div></div>
 
 <style>
 #tray{min-height:196px;padding:22px 0 24px}
@@ -194,7 +194,7 @@ const $=id=>document.getElementById(id);
 const TYPE={금속:'#9cc4f7',비금속:'#ffe27a',준금속:'#ff9d88','성질 미확인':'#cfcad3'};
 const KIND={a:['알칼리 금속','금속'],e:['알칼리 토금속','금속'],d:['3~12족 금속','금속'],m:['그 밖의 금속','금속'],s:['준금속','준금속'],n:['비금속','비금속'],h:['할로젠','비금속'],g:['비활성 기체','비금속'],u:['인공 원소','성질 미확인']};
 const color=e=>TYPE[KIND[e.k][1]];
-const HEAVY=[37,38,47,53,54,55,56,79,85,86,87,88,111,117,118];
+const HEAVY=[37,38,47,53,54,55,56,79,85,86,87,88,111,117,118,48,78,80];
 const ALL=`H|수소|Hydrogen|1|1|n|우주에 가장 많고 가장 가벼운 원소예요. 연료 전지 자동차의 연료로 써요.|M3 16v-4l3-1 2-4h8l3 4 2 1v4zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z
 He|헬륨|Helium|18|1|g|공기보다 가볍고 불이 붙지 않아 풍선과 비행선에 채워요.|M12 15c-4 0-6-4-6-7a6 6 0 0 1 12 0c0 3-2 7-6 7zM12 15c-2 3 2 4 0 7
 Li|리튬|Lithium|1|2|a|가장 가벼운 금속이에요. 휴대 전화 배터리에 들어 있어요.|M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2
@@ -245,13 +245,16 @@ Fr|프랑슘|Francium|1|7|a|1939년에 마르그리트 페레가 발견한 방�
 Ra|라듐|Radium|2|7|e|마리 퀴리와 피에르 퀴리가 발견했어요. 예전에는 어둠 속에서 빛나는 시곗바늘에 발랐어요.|M12 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 11v3h2M12 2v3M4 5l2 2M20 5l-2 2
 Rg|뢴트게늄|Roentgenium|11|7|u|X선을 발견한 과학자의 이름을 땄어요. 1994년 독일에서 처음 만들었어요.|M4 3h16v18H4zM12 6v12M8 8q4 2 8 0M8 12q4 2 8 0M9 16q3 1.500 6 0
 Ts|테네신|Tennessine|17|7|u|미국의 한 주 이름을 땄어요. 2010년에 처음 만들었다고 발표됐어요.|M2 9l19-1-3 7H3zM8 12h0M13 11.500h0
-Og|오가네손|Oganesson|18|7|u|지금까지 알려진 원소 가운데 원자 번호가 가장 커요. 원자 몇 개만 만들어졌어요.|M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 12a9 3.500 0 1 0 18 0 9 3.500 0 1 0-18 0M7.500 4.200a9 3.500 60 1 0 9 15.600 9 3.500 60 1 0-9-15.600`.split('\n').map((l,i)=>{const [s,n,o,g,p,k,c,ic]=l.split('|');return{z:i<36?i+1:HEAVY[i-36],s,n,o,g:+g,p:+p,k,c,ic}});
+Og|오가네손|Oganesson|18|7|u|지금까지 알려진 원소 가운데 원자 번호가 가장 커요. 원자 몇 개만 만들어졌어요.|M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 12a9 3.500 0 1 0 18 0 9 3.500 0 1 0-18 0M7.500 4.200a9 3.500 60 1 0 9 15.600 9 3.500 60 1 0-9-15.600
+Cd|카드뮴|Cadmium|12|5|d|노란색 물감의 재료로 쓰였어요. 몸에 쌓이면 이타이이타이병을 일으키는 독성 물질이에요.|M12 3a9 9 0 0 0 0 18c3 0 1-3 2-4.500S21 16 21 11c0-5-4-8-9-8zM7.500 12h0M9 7.500h0M14 7h0M17.500 10.500h0
+Pt|백금|Platinum|10|6|d|자동차 배기가스를 깨끗하게 하는 촉매로 써요. 귀한 장신구도 만들어요.|M1 13h4M5 9h10v8H5zM8 9v8M12 9v8M15 13h3M20 10q2-1.500 0-3M21 15q2-1.500 0-3
+Hg|수은|Hydrargyrum|12|6|d|상온에서 액체인 유일한 금속이에요. 예전에는 온도계에 넣어 썼지만 독성이 있어요.|M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8M17 6h3M17 10h3`.split('\n').map((l,i)=>{const [s,n,o,g,p,k,c,ic]=l.split('|');return{z:i<36?i+1:HEAVY[i-36],s,n,o,g:+g,p:+p,k,c,ic}}).sort((a,b)=>a.z-b.z);
 const E=[];ALL.forEach(e=>E[e.z]=e);
 const inRange=n=>ALL.filter(e=>e.z<=n);
-const ION={1:'H⁺',3:'Li⁺',4:'Be²⁺',8:'O²⁻',9:'F⁻',11:'Na⁺',12:'Mg²⁺',13:'Al³⁺',16:'S²⁻',17:'Cl⁻',19:'K⁺',20:'Ca²⁺',26:'Fe²⁺, Fe³⁺',28:'Ni²⁺',29:'Cu²⁺',30:'Zn²⁺',35:'Br⁻',37:'Rb⁺',38:'Sr²⁺',47:'Ag⁺',53:'I⁻',55:'Cs⁺',56:'Ba²⁺',79:'Au⁺, Au³⁺',87:'Fr⁺',88:'Ra²⁺'};
+const ION={1:'H⁺',3:'Li⁺',4:'Be²⁺',8:'O²⁻',9:'F⁻',11:'Na⁺',12:'Mg²⁺',13:'Al³⁺',16:'S²⁻',17:'Cl⁻',19:'K⁺',20:'Ca²⁺',26:'Fe²⁺, Fe³⁺',28:'Ni²⁺',29:'Cu²⁺',30:'Zn²⁺',35:'Br⁻',37:'Rb⁺',38:'Sr²⁺',47:'Ag⁺',48:'Cd²⁺',78:'Pt²⁺',80:'Hg²⁺',53:'I⁻',55:'Cs⁺',56:'Ba²⁺',79:'Au⁺, Au³⁺',87:'Fr⁺',88:'Ra²⁺'};
 const FLAME={3:['빨간색','#e3223c'],11:['노란색','#ffd000'],19:['보라색','#a465e0'],20:['주황색','#ff6a1f'],29:['청록색','#19b9a0'],37:['붉은 보라색','#c9408f'],38:['짙은 빨간색','#c40f2a'],55:['푸른색','#4b7be8'],56:['황록색','#a8d432']};
-const GROUP={1:'수소를 뺀 1족은 알칼리 금속이에요. 무르고 물과 잘 반응해요.',2:'2족은 알칼리 토금속이에요. 전자 2개를 잃고 양이온이 되기 쉬워요.',11:'구리, 은, 금은 전기가 잘 통하고 오래전부터 동전과 장신구로 쓰였어요.',13:'13족은 가장 바깥 껍질에 전자가 3개씩 있어요.',14:'14족은 가장 바깥 껍질에 전자가 4개씩 있어요.',15:'15족은 가장 바깥 껍질에 전자가 5개씩 있어요.',16:'16족은 가장 바깥 껍질에 전자가 6개씩 있어요.',17:'17족은 할로젠이에요. 전자 1개를 얻어 음이온이 되기 쉬워요.',18:'18족은 비활성 기체예요. 다른 물질과 거의 반응하지 않아요.'};
-const SH={37:'2-8-18-8-1',38:'2-8-18-8-2',47:'2-8-18-18-1',53:'2-8-18-18-7',54:'2-8-18-18-8',55:'2-8-18-18-8-1',56:'2-8-18-18-8-2',79:'2-8-18-32-18-1',85:'2-8-18-32-18-7',86:'2-8-18-32-18-8',87:'2-8-18-32-18-8-1',88:'2-8-18-32-18-8-2',111:'2-8-18-32-32-17-2',117:'2-8-18-32-32-18-7',118:'2-8-18-32-32-18-8'};
+const GROUP={1:'수소를 뺀 1족은 알칼리 금속이에요. 무르고 물과 잘 반응해요.',2:'2족은 알칼리 토금속이에요. 전자 2개를 잃고 양이온이 되기 쉬워요.',10:'니켈과 백금은 화학 반응을 빠르게 하는 촉매로 많이 써요.',12:'아연, 카드뮴, 수은은 전자 2개를 잃고 양이온이 되기 쉬워요.',11:'구리, 은, 금은 전기가 잘 통하고 오래전부터 동전과 장신구로 쓰였어요.',13:'13족은 가장 바깥 껍질에 전자가 3개씩 있어요.',14:'14족은 가장 바깥 껍질에 전자가 4개씩 있어요.',15:'15족은 가장 바깥 껍질에 전자가 5개씩 있어요.',16:'16족은 가장 바깥 껍질에 전자가 6개씩 있어요.',17:'17족은 할로젠이에요. 전자 1개를 얻어 음이온이 되기 쉬워요.',18:'18족은 비활성 기체예요. 다른 물질과 거의 반응하지 않아요.'};
+const SH={37:'2-8-18-8-1',38:'2-8-18-8-2',47:'2-8-18-18-1',48:'2-8-18-18-2',78:'2-8-18-32-17-1',80:'2-8-18-32-18-2',53:'2-8-18-18-7',54:'2-8-18-18-8',55:'2-8-18-18-8-1',56:'2-8-18-18-8-2',79:'2-8-18-32-18-1',85:'2-8-18-32-18-7',86:'2-8-18-32-18-8',87:'2-8-18-32-18-8-1',88:'2-8-18-32-18-8-2',111:'2-8-18-32-32-17-2',117:'2-8-18-32-32-18-7',118:'2-8-18-32-32-18-8'};
 const shells=z=>{if(SH[z])return SH[z].split('-').map(Number);if(z===24)return[2,8,13,1];if(z===29)return[2,8,18,1];if(z<3)return[z];if(z<11)return[2,z-2];if(z<19)return[2,8,z-10];if(z<21)return[2,8,8,z-18];if(z<31)return[2,8,z-12,2];return[2,8,18,z-28]};
 const icon=e=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${e.ic}"/></svg>`;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -268,10 +271,10 @@ function fresh(mode,range,only,first){
   if(mode==='card'){ /* 카드 번호: 기호 카드 = 원자 번호, 한글 카드 = 원자 번호 + 1000 */
     const st=only?[]:first?[1,8,26]:shuffle(all).slice(0,range>10?3:2);
     const q=shuffle(only||all.filter(z=>!st.includes(z)).flatMap(z=>[z,z+1000]));
-    return{mode,range,two:3,filled:all.filter(z=>!q.includes(z)&&!q.includes(z+1000)),q,miss:{},lv:{},score:0,combo:0,top:0,sec:0,n:q.length,only:!!only};
+    return{mode,range,two:3,add:1,filled:all.filter(z=>!q.includes(z)&&!q.includes(z+1000)),q,miss:{},lv:{},score:0,combo:0,top:0,sec:0,n:q.length,only:!!only};
   }
   const start=only?all.filter(z=>!only.includes(z)):first?[1,8,26]:shuffle(all).slice(0,range>10?3:2);
-  return{mode,range,filled:start,q:shuffle(all.filter(z=>!start.includes(z))),miss:{},lv:{},score:0,combo:0,top:0,sec:0,n:all.length-start.length,only:!!only};
+  return{mode,range,add:1,filled:start,q:shuffle(all.filter(z=>!start.includes(z))),miss:{},lv:{},score:0,combo:0,top:0,sec:0,n:all.length-start.length,only:!!only};
 }
 /* 칸에 들어간 것: 1 = 기호, 2 = 한글 이름, 3 = 둘 다 */
 const bits=z=>S.mode!=='card'?(S.filled.includes(z)?3:0):z>S.range?0:(S.q.includes(z)?0:1)|(S.q.includes(z+1000)?0:2);
@@ -281,6 +284,11 @@ function open(mode,range,s){
     const up=t=>+t>100?+t+900:+t,key=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[up(k),v]));
     S.q=S.q.map(up);S.miss=key(S.miss);S.lv=key(S.lv);S.two=3}
   if(S.mode==='card'&&!S.two){S.q=shuffle(S.q.flatMap(z=>[z,z+1000]));S.n*=2;S.two=3}
+  if(range===118&&!S.add){ /* 카드뮴, 백금, 수은을 넣기 전에 저장한 판에 새 원소를 더함 */
+    const z3=[48,78,80];
+    if(S.only)S.filled.push(...z3);
+    else{const t=mode==='card'?z3.flatMap(z=>[z,z+1000]):z3,h=mode==='card'?[]:S.q.splice(0,1);S.q=[...h,...shuffle([...S.q,...t])];S.n+=t.length}
+    S.add=1}
   if(!bits(view))view=S.filled[S.filled.length-1]||(ALL.find(e=>bits(e.z))||E[1]).z;
   const left=S.q.length;
   say(!left?'':{card:'기호 카드와 한글 카드를 알맞은 칸에 끌어다 놓으세요. 두 장이 모두 들어가면 칸이 완성돼요.',clue:'단서를 읽고 이 원소가 들어갈 칸을 누르세요. 단서를 적게 볼수록 점수가 높아요.',write:'노란 칸에 들어갈 원소 기호를 쓰세요. 다른 빈칸을 눌러 먼저 풀어도 돼요.'}[mode]);
@@ -472,7 +480,7 @@ $('goQ1').onclick=()=>{if(location.hash)history.replaceState(null,'',location.pa
 $('newQ2').onclick=()=>{newQuiz();save();drawQuiz()};
 
 /* ───── quest2: 원소의 이용 퀴즈 ───── */
-const QN=20,NEAR=[[37,55],[15,20],[11,17],[47,79]]; /* 설명이 비슷해 함께 보기로 내지 않는 짝 */
+const QN=20,NEAR=[[37,55],[15,20],[11,17],[47,79],[35,80]]; /* 설명이 비슷해 함께 보기로 내지 않는 짝 */
 function newQuiz(){
   const pool=ALL.filter(e=>e.z<=36||S.range>36&&bits(e.z)===3).map(e=>e.z);
   DB.quiz={pool,q:shuffle(pool).slice(0,QN),ok:[],wrong:{},combo:0,opts:null,pick:null};makeOpts();
